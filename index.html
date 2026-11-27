@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>ETF 净申购跟踪</title>
+<meta name="description" content="沪深两市主要宽基、行业主题 ETF 每周净申购金额跟踪，含机构与个人口径拆分。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1>ETF 净申购跟踪</h1>
+      <span class="asof" id="asof"></span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" data-tab="flow" role="tab">净流入数据</button>
+      <button class="tab" data-tab="inst" role="tab">机构与个人净申购对比</button>
+      <button class="tab" data-tab="etf" role="tab">ETF明细</button>
+      <button class="tab" data-tab="doc" role="tab">口径与更新</button>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- ============ 净流入数据 ============ -->
+  <section data-panel="flow">
+    <div class="card">
+      <div class="card-head">
+        <div class="titles">
+          <h2>主要宽基ETF净申购资金</h2>
+          <p>列为不同统计区间，单位：亿元；正值净申购、负值净赎回</p>
+        </div>
+        <button class="ghost-btn" id="btn-csv-flow" type="button">导出 CSV</button>
+      </div>
+      <div class="table-scroll">
+        <table class="grid">
+          <thead id="flow-thead"></thead>
+          <tbody id="flow-tbody"></tbody>
+          <tfoot id="flow-tfoot"></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="note">
+        <b>口径</b>：样本为沪深两市跟踪各指数的全部 ETF（单只规模 ≥ 10 亿元），按指数分组汇总，单只 ETF 不单列，
+        明细见「ETF明细」页。净申购金额 = ∑ 每日（份额变动 × 当日单位净值），份额为交易所披露的基金总份额（含未上市份额）。
+        <ul>
+          <li>本期净申购 = 区间内每个交易日净申购之和，因此与「区间末份额减区间初份额」的口径略有差异（净值按日加权）。</li>
+          <li>半导体含科创半导体、科创芯片、国证芯片、半导体材料设备等；通信含通信设备、5G 通信等，具体样本见「口径与更新」页。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 机构与个人 ============ -->
+  <section data-panel="inst" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div class="titles">
+          <h2>机构与个人 ETF 累计净申购（亿元）</h2>
+          <p id="inst-sub"></p>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div id="chart"></div>
+        <div class="chart-tip" id="chart-tip"></div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="titles">
+          <h2>分指数拆分</h2>
+          <p>机构 / 个人口径的净申购金额（亿元），按口径权重折算后汇总</p>
+        </div>
+        <button class="ghost-btn" id="btn-csv-flow2" type="button">导出汇总 CSV</button>
+      </div>
+      <div class="table-scroll">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th>指数分组</th>
+              <th>机构折算占比</th>
+              <th>机构 近一月</th>
+              <th>个人 近一月</th>
+              <th>机构 累计</th>
+              <th>个人 累计</th>
+            </tr>
+          </thead>
+          <tbody id="inst-tbody"></tbody>
+        </table>
+      </div>
+      <div class="note">
+        <b>分类方法</b>：取基金最近一期定期报告披露的持有人结构 —— 机构持有份额占比 ≥ 60% 的 ETF 整体计入「机构」，
+        不足 40% 的整体计入「个人」，介于 40%~60% 的按 50% / 50% 拆分后分别计入两侧。
+        「累计」自 <span id="note-chartstart">2025-11</span> 起算，样本固定为当前满足规模门槛的 ETF，新发基金自上市日起计入。
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ETF 明细 ============ -->
+  <section data-panel="etf" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div class="titles">
+          <h2>样本 ETF 明细</h2>
+          <p id="etf-count"></p>
+        </div>
+        <button class="ghost-btn" id="btn-csv-etf" type="button">导出 CSV</button>
+      </div>
+      <div class="filter-row" id="group-chips"></div>
+      <div class="table-scroll">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th>代码</th>
+              <th>简称</th>
+              <th>跟踪指数</th>
+              <th>规模(亿)</th>
+              <th>机构持有</th>
+              <th>口径</th>
+              <th>本周</th>
+              <th>上周</th>
+              <th>近20日</th>
+              <th>近三个月</th>
+              <th>今年以来</th>
+            </tr>
+          </thead>
+          <tbody id="etf-tbody"></tbody>
+        </table>
+      </div>
+      <div class="note">
+        <b>说明</b>：规模 = 最新交易日份额 × 当日单位净值，单位为亿元；「机构持有」为最近一期定期报告披露的机构持有份额占比；
+        「口径」列即该 ETF 在「机构与个人净申购对比」看板中的归类方式，按规模门槛筛选后的全部样本均在此列出。
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 口径与更新 ============ -->
+  <section data-panel="doc" class="hidden">
+    <div class="card">
+      <div class="doc">
+        <h3>当前快照</h3>
+        <div class="kv" id="doc-meta"></div>
+
+        <h3>一、样本范围</h3>
+        <p>覆盖沪深两市全部 ETF，按标的指数归入 12 个分组；单只 ETF 最新规模（份额 × 单位净值）需 ≥ 10 亿元方可进入样本。
+          ETF 类别不含：跨境 ETF、债券 ETF、商品 ETF、货币 ETF、指数增强类 ETF、以及跟踪同一宽基但带风格/策略修饰的产品
+          （如沪深 300 价值、沪深 300 成长、中证 500 质量等）。</p>
+        <ul>
+          <li><b>半导体</b>：中华半导体芯片、国证芯片（半导体）、中证全指半导体产品与设备、上证科创板芯片、科创半导体材料设备、中证半导体产业等。</li>
+          <li><b>通信</b>：中证全指通信设备、中证 5G 通信主题、中证通信设备主题等。</li>
+          <li><b>红利</b>：中证红利、上证红利、深证红利、红利低波、红利低波 100、标普中国 A 股红利机会等（不含港股红利）。</li>
+        </ul>
+
+        <h3>二、净申购金额的算法</h3>
+        <p>ETF 的净申购（赎回）体现为基金总份额的变化。对每只样本 ETF、每个交易日 t：</p>
+        <p><code>当日净申购(亿元) = (份额_t − 份额_{t−1}) × 单位净值_t ÷ 10⁸</code></p>
+        <p>区间净申购为区间内各交易日之和。份额取自交易所每日披露的基金总份额（万份），净值取当日单位净值。
+          份额变动同时包含一级市场申购赎回与基金分红/折算的影响，后者在样本中占比很小，未单独剔除。</p>
+
+        <h3>三、统计区间</h3>
+        <ul>
+          <li><b>本周</b>：本周第一个交易日至最新交易日（若当日尚未更新则截至上一交易日）。</li>
+          <li><b>上周</b>：上一自然周的周一至周五。</li>
+          <li><b>近 20 个交易日</b>：含最新交易日在内的最近 20 个交易日。</li>
+          <li><b>近三个月</b>：最新交易日往前推 3 个自然月。</li>
+          <li><b>今年以来</b>：当年首个交易日至最新交易日。</li>
+        </ul>
+
+        <h3>四、机构 / 个人的划分</h3>
+        <p>依据基金半年报、年报披露的「持有人结构」中的机构持有份额占比（取最近一期）：</p>
+        <ul>
+          <li>机构占比 ≥ 60%：该 ETF 的全部净申购计入<b>机构</b>；</li>
+          <li>机构占比 &lt; 40%：该 ETF 的全部净申购计入<b>个人</b>；</li>
+          <li>机构占比 40%~60%：按 50% / 50% 拆分，分别计入机构与个人。</li>
+          <li>未披露持有人结构的新基金：暂按 50% / 50% 处理，待首份定期报告披露后修正。</li>
+        </ul>
+
+        <h3>五、数据来源</h3>
+        <ul>
+          <li>基金总份额（日频）：上海证券交易所「ETF 基金规模」接口、深圳证券交易所「基金规模」接口。</li>
+          <li>单位净值、跟踪标的、持有人结构：天天基金（东方财富）公开数据。</li>
+        </ul>
+
+        <h3>六、每周更新</h3>
+        <p>本项目为纯静态页面，数据由脚本抓取后写入 <code>data/etf_data.js</code>，页面直接读取，无需后端。</p>
+        <p>本地更新：</p>
+        <p><code>python scripts/etf_pipeline.py --weekly</code></p>
+        <p>部署到 GitHub Pages：把仓库 Settings → Pages 的 Source 设为 <code>main</code> 分支根目录即可；
+          仓库内已包含 <code>.github/workflows/weekly.yml</code>，每周五收盘后自动更新数据并提交。</p>
+
+        <h3>七、已知局限</h3>
+        <ul>
+          <li>样本按「最新」规模门槛回溯筛选，存在一定的存活偏差：当年规模不足 10 亿、现已达标的 ETF，其历史净申购未计入。</li>
+          <li>累计曲线以当前样本回溯计算，样本自身规模变化（如新发 ETF 上市）会带来台阶式跳动。</li>
+          <li>份额数据为交易所 T 日披露值，遇节假日或数据源延迟，最新交易日可能滞后 1 个交易日。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="titles">
+          <h2>各分组样本 ETF 清单</h2>
+          <p>按最新规模降序，作为分组口径的核对依据</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="grid">
+          <thead>
+            <tr><th>指数分组</th><th style="text-align:left">样本 ETF</th><th>数量 / 规模</th></tr>
+          </thead>
+          <tbody id="catalog-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div id="foot-note"></div>
+</footer>
+
+<script src="data/etf_data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
