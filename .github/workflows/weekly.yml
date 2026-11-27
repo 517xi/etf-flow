@@ -2,8 +2,8 @@ name: update-etf-flow
 
 on:
   schedule:
-    # 每周五 18:30（北京时间）= 09:30 UTC，收盘后抓当日份额
-    - cron: "30 10 * * 5"
+    # 每周三和每周五 18:30（北京时间）= 10:30 UTC，收盘后抓当日份额
+    - cron: "30 10 * * 3,5"  # <--- 这里把 5 改成了 3,5
   workflow_dispatch:        # 支持手动触发
 
 permissions:
