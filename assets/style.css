@@ -185,6 +185,18 @@ table.grid tbody td:first-child {
 }
 table.grid tbody tr:hover td { background: #fafbfc; }
 table.grid tbody tr:last-child td { border-bottom: 0; }
+
+/* 合计行：置于表头之下、各分组之上 */
+table.grid tbody tr.total-row td {
+  background: #f7f8fa;
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 12px;
+}
+table.grid tbody tr.total-row td:first-child { font-weight: 700; }
+table.grid tbody tr.total-row:hover td { background: #f3f5f8; }
+
 table.grid tfoot td {
   padding: 12px;
   text-align: center;

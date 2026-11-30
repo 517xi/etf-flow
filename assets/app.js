@@ -92,6 +92,17 @@
 
     var tb = $("#flow-tbody");
     tb.innerHTML = "";
+
+    // 合计行置顶（位于表头之下、各分组之上）
+    var trTotal = el("tr", "total-row");
+    trTotal.appendChild(el("td", null, "合计"));
+    trTotal.appendChild(el("td", null, fmtNum(D.total.scale, 0)));
+    WIN_KEYS.forEach(function (k) {
+      var v = D.total.flows[k];
+      trTotal.appendChild(el("td", clsSign(v) + " num", fmtSigned(v)));
+    });
+    tb.appendChild(trTotal);
+
     D.groups.forEach(function (g) {
       var r = el("tr");
       r.appendChild(el("td", null, g.name));
@@ -104,15 +115,7 @@
     });
 
     var tf = $("#flow-tfoot");
-    tf.innerHTML = "";
-    var tr2 = el("tr");
-    tr2.appendChild(el("td", null, "合计"));
-    tr2.appendChild(el("td", null, fmtNum(D.total.scale, 0)));
-    WIN_KEYS.forEach(function (k) {
-      var v = D.total.flows[k];
-      tr2.appendChild(el("td", clsSign(v), fmtSigned(v)));
-    });
-    tf.appendChild(tr2);
+    if (tf) tf.innerHTML = "";
   }
 
   /* ---------------- 机构 / 个人 折线图 ---------------- */
