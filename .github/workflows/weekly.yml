@@ -29,6 +29,9 @@ jobs:
 
       - name: Update data
         run: python scripts/etf_pipeline.py --weekly
+              # 双保险：数据不完整就直接失败，绝不把残缺数据提交上去
+      - name: Verify data
+        run: python scripts/etf_pipeline.py --verify
 
       - name: Commit & push
         run: |
