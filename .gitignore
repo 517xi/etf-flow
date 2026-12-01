@@ -1,0 +1,7 @@
+# 本地抓取缓存（体积大，不入库）
+data/cache/
+data/*.tmp
+.tmp/
+__pycache__/
+*.pyc
+.DS_Store
