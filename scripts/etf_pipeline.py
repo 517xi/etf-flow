@@ -31,6 +31,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import requests
+from curl_cffi import requests as cffi_requests
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -49,7 +50,8 @@ UA = {
     "Accept": "*/*",
     "Accept-Language": "zh-CN,zh;q=0.9",
 }
-SESSION = requests.Session()
+# 使用 curl_cffi 伪装 TLS 指纹
+SESSION = cffi_requests.Session(impersonate="chrome120")
 SESSION.headers.update(UA)
 
 HISTORY_START = "2025-09-01"   # 数据面板起点（机构/个人图从 2025-11 起）
