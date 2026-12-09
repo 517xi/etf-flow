@@ -337,9 +337,53 @@
   }
 
   /* ---------------- 分组机构/个人表 ---------------- */
+  function overallInstShare() {
+    var scaleSum = 0, weighted = 0;
+    (D.groups || []).forEach(function (g) {
+      var s = Number(g.scale || 0);
+      scaleSum += s;
+      weighted += Number(g.instShare || 0) * s;
+    });
+    return scaleSum ? weighted / scaleSum : 0;
+  }
+
+  // 优先用 payload 里的权威汇总；老数据缺字段时退回逐组相加
+  function windowTotal(win, key, rowKey) {
+    if (win && typeof win[key] === "number") return win[key];
+    var sum = 0;
+    (D.instTable || []).forEach(function (r) { sum += Number(r[rowKey] || 0); });
+    return sum;
+  }
+
+  function instTotalRow() {
+    var nm = D.nearMonth || {}, n3 = D.near3M || {}, n1 = D.near1Y || {};
+    var s = D.series || { inst: [], retail: [] };
+    var cumI = s.inst && s.inst.length ? s.inst[s.inst.length - 1] : null;
+    var cumR = s.retail && s.retail.length ? s.retail[s.retail.length - 1] : null;
+    return {
+      share: overallInstShare(),
+      mi: windowTotal(nm, "inst", "instMonthly"), mr: windowTotal(nm, "retail", "retailMonthly"),
+      m3i: windowTotal(n3, "inst", "inst3M"), m3r: windowTotal(n3, "retail", "retail3M"),
+      y1i: windowTotal(n1, "inst", "inst1Y"), y1r: windowTotal(n1, "retail", "retail1Y"),
+      ci: cumI == null ? windowTotal({}, "inst", "instTotal") : cumI,
+      cr: cumR == null ? windowTotal({}, "retail", "retailTotal") : cumR
+    };
+  }
+
   function renderInstTable() {
     var tb = $("#inst-tbody");
     tb.innerHTML = "";
+
+    // 合计行置顶（位于表头之下、各分组之上），取全样本汇总而非逐组四舍五入后相加
+    var t = instTotalRow();
+    var trTotal = el("tr", "total-row");
+    trTotal.appendChild(el("td", null, "合计"));
+    trTotal.appendChild(el("td", "dim", fmtNum(t.share, 1) + "%"));
+    [t.mi, t.mr, t.m3i, t.m3r, t.y1i, t.y1r, t.ci, t.cr].forEach(function (v) {
+      trTotal.appendChild(el("td", clsSign(v) + " num", fmtSigned(v)));
+    });
+    tb.appendChild(trTotal);
+
     D.instTable.forEach(function (r) {
       var tr = el("tr");
       tr.appendChild(el("td", null, r.name));
@@ -446,6 +490,9 @@
       (n3.start || "") + "~" + (n3.end || ""), (n3.start || "") + "~" + (n3.end || ""),
       (n1.start || "") + "~" + (n1.end || ""), (n1.start || "") + "~" + (n1.end || ""),
       D.meta.chartStart + "~" + D.meta.tradeDate, D.meta.chartStart + "~" + D.meta.tradeDate].join(","));
+    var t = instTotalRow();
+    lines.push(["合计", fmtNum(t.share, 1),
+      t.mi, t.mr, t.m3i, t.m3r, t.y1i, t.y1r, t.ci, t.cr].join(","));
     D.instTable.forEach(function (r) {
       lines.push([r.name, r.instShare, r.instMonthly, r.retailMonthly, r.inst3M, r.retail3M,
         r.inst1Y, r.retail1Y, r.instTotal, r.retailTotal].join(","));
