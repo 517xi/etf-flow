@@ -86,18 +86,30 @@
         <table class="grid">
           <thead>
             <tr>
-              <th>指数分组</th>
-              <th>机构折算占比</th>
-              <th>机构 近一月</th>
-              <th>个人 近一月</th>
-              <th>机构 累计</th>
-              <th>个人 累计</th>
+              <th rowspan="2">指数分组</th>
+              <th rowspan="2">机构折算占比</th>
+              <th colspan="2">近一月</th>
+              <th colspan="2">近三月</th>
+              <th colspan="2">近一年</th>
+              <th colspan="2">累计</th>
+            </tr>
+            <tr>
+              <th>机构</th>
+              <th>个人</th>
+              <th>机构</th>
+              <th>个人</th>
+              <th>机构</th>
+              <th>个人</th>
+              <th>机构</th>
+              <th>个人</th>
             </tr>
           </thead>
           <tbody id="inst-tbody"></tbody>
         </table>
       </div>
       <div class="note">
+        <b>区间口径</b>：近一月 = 最近 30 个自然日、近三月 = 91 个自然日、近一年 = 365 个自然日，
+        均取区间内首个交易日到最新交易日的份额变动 × 当日净值累加；累计自 2025-11 起。
         <b>分类方法</b>：取基金最近一期定期报告披露的持有人结构 —— 机构持有份额占比 ≥ 60% 的 ETF 整体计入「机构」，
         不足 40% 的整体计入「个人」，介于 40%~60% 的按 50% / 50% 拆分后分别计入两侧。
         「累计」自 <span id="note-chartstart">2025-11</span> 起算，样本固定为当前满足规模门槛的 ETF，新发基金自上市日起计入。
