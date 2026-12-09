@@ -346,6 +346,10 @@
       tr.appendChild(el("td", "dim", fmtNum(r.instShare, 1) + "%"));
       tr.appendChild(el("td", clsSign(r.instMonthly) + " num", fmtSigned(r.instMonthly)));
       tr.appendChild(el("td", clsSign(r.retailMonthly) + " num", fmtSigned(r.retailMonthly)));
+      tr.appendChild(el("td", clsSign(r.inst3M) + " num", fmtSigned(r.inst3M)));
+      tr.appendChild(el("td", clsSign(r.retail3M) + " num", fmtSigned(r.retail3M)));
+      tr.appendChild(el("td", clsSign(r.inst1Y) + " num", fmtSigned(r.inst1Y)));
+      tr.appendChild(el("td", clsSign(r.retail1Y) + " num", fmtSigned(r.retail1Y)));
       tr.appendChild(el("td", clsSign(r.instTotal) + " num", fmtSigned(r.instTotal)));
       tr.appendChild(el("td", clsSign(r.retailTotal) + " num", fmtSigned(r.retailTotal)));
       tb.appendChild(tr);
@@ -431,6 +435,23 @@
     lines.push(["合计", D.total.scale].concat(WIN_KEYS.map(function (k) { return D.total.flows[k]; })).join(","));
     download("ETF净申购_" + D.meta.tradeDate + ".csv", lines.join("\r\n"));
   }
+  function csvInst() {
+    var nm = D.nearMonth || {}, n3 = D.near3M || {}, n1 = D.near1Y || {};
+    var lines = [];
+    lines.push(["指数分组", "机构折算占比(%)",
+      "机构近一月", "个人近一月", "机构近三月", "个人近三月", "机构近一年", "个人近一年",
+      "机构累计", "个人累计"].join(","));
+    lines.push(["区间", "",
+      (nm.start || "") + "~" + (nm.end || ""), (nm.start || "") + "~" + (nm.end || ""),
+      (n3.start || "") + "~" + (n3.end || ""), (n3.start || "") + "~" + (n3.end || ""),
+      (n1.start || "") + "~" + (n1.end || ""), (n1.start || "") + "~" + (n1.end || ""),
+      D.meta.chartStart + "~" + D.meta.tradeDate, D.meta.chartStart + "~" + D.meta.tradeDate].join(","));
+    D.instTable.forEach(function (r) {
+      lines.push([r.name, r.instShare, r.instMonthly, r.retailMonthly, r.inst3M, r.retail3M,
+        r.inst1Y, r.retail1Y, r.instTotal, r.retailTotal].join(","));
+    });
+    download("机构个人分指数拆分_" + D.meta.tradeDate + ".csv", lines.join("\r\n"));
+  }
   function csvEtf() {
     var gname = {};
     D.groups.forEach(function (g) { gname[g.key] = g.name; });
@@ -513,7 +534,7 @@
     });
     $("#btn-csv-flow").addEventListener("click", csvFlow);
     $("#btn-csv-etf").addEventListener("click", csvEtf);
-    $("#btn-csv-flow2").addEventListener("click", csvFlow);
+    $("#btn-csv-flow2").addEventListener("click", csvInst);
 
     var t = (location.hash || "").replace("#", "");
     setTab(["flow", "inst", "etf", "doc"].indexOf(t) >= 0 ? t : "flow");
