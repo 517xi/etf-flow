@@ -1049,20 +1049,31 @@ def build_payload(meta: dict, grouped: dict, shares: dict, trade_days: list,
         inst_cum.append(round(run_i, 1))
         ret_cum.append(round(run_r, 1))
 
-    # --- 最近一个月
+    # --- 机构/个人拆分：近一月 / 近三月 / 近一年（自然日回看，取之后首个交易日）
     lm_first = first_on_or_after((dt_latest - timedelta(days=30)).isoformat())
-    lm_inst = sum(sum_flow(r["code"], lm_first, latest) * inst_w[r["code"]] for r in rows)
-    lm_ret = sum(sum_flow(r["code"], lm_first, latest) * ret_w[r["code"]] for r in rows)
+    m3i_first = first_on_or_after((dt_latest - timedelta(days=91)).isoformat())
+    y1_first = first_on_or_after((dt_latest - timedelta(days=365)).isoformat())
+
+    def inst_split(codes: list, start: str, end: str):
+        return (sum(sum_flow(c, start, end) * inst_w[c] for c in codes),
+                sum(sum_flow(c, start, end) * ret_w[c] for c in codes))
+
+    all_codes = [r["code"] for r in rows]
+    lm_inst, lm_ret = inst_split(all_codes, lm_first, latest)
+    m3i_inst, m3i_ret = inst_split(all_codes, m3i_first, latest)
+    y1_inst, y1_ret = inst_split(all_codes, y1_first, latest)
 
     # --- 分组机构/个人拆分
     inst_table = []
     for g in groups_out:
         sub = [r for r in rows if r["group"] == g["key"]]
-        ii = rr = ti = tr = 0.0
+        sub_codes = [r["code"] for r in sub]
+        ii, rr = inst_split(sub_codes, lm_first, latest)
+        i3, r3 = inst_split(sub_codes, m3i_first, latest)
+        i1, r1 = inst_split(sub_codes, y1_first, latest)
+        ti = tr = 0.0
         for r in sub:
             wi, wr = inst_w[r["code"]], ret_w[r["code"]]
-            ii += sum_flow(r["code"], lm_first, latest) * wi
-            rr += sum_flow(r["code"], lm_first, latest) * wr
             for d, v in flow_cache[r["code"]].items():
                 if d >= CHART_START:
                     ti += v * wi
@@ -1070,6 +1081,8 @@ def build_payload(meta: dict, grouped: dict, shares: dict, trade_days: list,
         inst_table.append({
             "name": g["name"],
             "instMonthly": round(ii, 1), "retailMonthly": round(rr, 1),
+            "inst3M": round(i3, 1), "retail3M": round(r3, 1),
+            "inst1Y": round(i1, 1), "retail1Y": round(r1, 1),
             "instTotal": round(ti, 1), "retailTotal": round(tr, 1),
             "instShare": g["instShare"],
         })
@@ -1108,6 +1121,10 @@ def build_payload(meta: dict, grouped: dict, shares: dict, trade_days: list,
         "series": {"dates": chart_days, "inst": inst_cum, "retail": ret_cum},
         "nearMonth": {"start": lm_first, "end": latest,
                       "inst": round(lm_inst, 1), "retail": round(lm_ret, 1)},
+        "near3M": {"start": m3i_first, "end": latest,
+                   "inst": round(m3i_inst, 1), "retail": round(m3i_ret, 1)},
+        "near1Y": {"start": y1_first, "end": latest,
+                   "inst": round(y1_inst, 1), "retail": round(y1_ret, 1)},
         "instTable": inst_table,
         "etfs": etfs_out,
         "skipped": skipped,
