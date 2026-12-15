@@ -2961,5 +2961,11 @@
   "name": "芯片ETF华夏",
   "full": "芯片ETF华夏",
   "group": "semi"
+ },
+ "562630": {
+  "track": "中证全指通信设备指数",
+  "name": "N通信E",
+  "full": "通信ETF易方达",
+  "group": "telecom"
  }
 }
