@@ -2962,17 +2962,22 @@
   "full": "芯片ETF华夏",
   "group": "semi"
  },
+ "560430": {
+  "track": "中证A500指数",
+  "name": "A500BOCI",
+  "full": "A500ETF中银证券",
+  "group": "a500"
+ },
  "562630": {
   "track": "中证全指通信设备指数",
-  "name": "N通信E",
+  "name": "通信E",
   "full": "通信ETF易方达",
   "group": "telecom"
  },
- "560430": {
-  "track": "中证A500指数",
-  "name": "NA500",
-  "full": "A500ETF中银证券",
-  "group": "a500"
+ "588490": {
+  "track": "中证科创创业人工智能指数",
+  "name": "N双创AIT",
+  "full": "科创创业人工智能ETF泰康"
  },
  "158060": {
   "track": "创业板金融科技指数",
@@ -2989,10 +2994,5 @@
   "name": "通信ETF天弘",
   "full": "通信ETF天弘",
   "group": "telecom"
- },
- "588490": {
-  "track": "中证科创创业人工智能指数",
-  "name": "N双创AIT",
-  "full": "科创创业人工智能ETF泰康"
  }
 }
