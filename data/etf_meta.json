@@ -2994,5 +2994,17 @@
   "name": "通信ETF天弘",
   "full": "通信ETF天弘",
   "group": "telecom"
+ },
+ "589610": {
+  "track": "上证科创板芯片指数",
+  "name": "N科创芯",
+  "full": "科创芯片ETF华夏",
+  "group": "semi"
+ },
+ "589910": {
+  "track": "上证科创板半导体材料设备主题指数",
+  "name": "N科半导E",
+  "full": "科创半导体ETF易方达",
+  "group": "semi"
  }
 }
